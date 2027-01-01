@@ -6,6 +6,10 @@ The project was built to solve a common real-world problem: businesses often rec
 
 Clean0ps brings those workflows into one application.
 
+[Live Streamlit app](https://clean0ps-toolkit.streamlit.app/) · [Interactive portfolio](https://phillipollison.github.io/clean0ps-portfolio/) · [Architecture and tradeoffs](docs/ARCHITECTURE.md) · [Data workflow and synthetic sample](docs/DATA_PIPELINE.md) · [Testing and dated evidence](docs/TESTING.md) · [Local automation setup](docs/production_automation_setup.md)
+
+The app currently exposes interactive data cleaning, validation, inventory, e-commerce and extraction-review workflows. The separate local API automation runner uses configuration files; the repository also contains DuckDB/SQL warehouse and analytics artifacts.
+
 ---
 
 ## Project Overview
@@ -192,7 +196,7 @@ It can:
 * Run manually
 * Run on a schedule with cron
 
-The current production-ready V1 focuses on local outputs. Google Sheets integration is intentionally paused for now to keep the workflow simpler and safer while the core automation logic is tested.
+The current local automation V1 focuses on local outputs. Google Sheets integration is intentionally paused for now to keep the workflow simpler and safer while the core automation logic is tested.
 
 ---
 
@@ -233,52 +237,19 @@ The current production-ready V1 focuses on local outputs. Google Sheets integrat
 
 ## Project Structure
 
-```text
-business-analytics-toolkit/
-├── automation/
-│   ├── configs/
-│   │   └── config.example.json
-│   ├── outputs/
-│   ├── locks/
-│   ├── __init__.py
-│   ├── workflow.py
-│   └── run_daily.py
-│
-├── dashboard/
-│   ├── app.py
-│   └── pages/
-│       ├── 1_Inventory_Dashboard.py
-│       ├── 2_Data_Quality_Dashboard.py
-│       ├── 4_Template Cleaning Engine.py
-│       ├── 5_Ecommerce_Analytics_Lab.py
-│       ├── 6_Document_Standards_Cleanup_Lab.py
-│       └── 7_Scheduled_Data_Automation_Lab.py
-│
-├── docs/
-│   └── production_automation_setup.md
-│
-├── logs/
-│   └── .gitkeep
-│
-├── scripts/
-│   ├── health_check.py
-│   ├── install_clean0ps_cron.sh
-│   └── view_logs.py
-│
-├── tests/
-│   ├── test_clean0ps_core.py
-│   ├── test_health_compile.py
-│   └── test_production_automation.py
-│
-├── clean0ps_core.py
-├── clean0ps_ui.py
-├── requirements.txt
-├── .streamlit/
-│   └── config.toml
-├── .env.example
-├── .gitignore
-└── README.md
-```
+The main-branch source layout is grouped by responsibility:
+
+| Path | Purpose |
+|---|---|
+| `clean0ps_core.py`, `clean0ps_ui.py` | Shared data processing and Streamlit UI helpers |
+| `dashboard/` | Interactive app and workflow pages |
+| `automation/` | Config-driven local API automation |
+| `data/`, `etl/`, `models/`, `sql/`, `warehouse/` | Data loading and analytics/warehouse artifacts |
+| `scripts/`, `tests/` | Health checks, local utilities and regression tests |
+| `docs/`, `examples/` | Engineering documentation and fictional demo records |
+| `requirements.txt`, `.env.example`, `.gitignore` | Environment, dependencies and repository hygiene |
+
+See [architecture](docs/ARCHITECTURE.md) for component relationships and [synthetic orders](examples/synthetic_orders.csv) for safe demo input.
 
 ---
 
@@ -287,6 +258,7 @@ business-analytics-toolkit/
 Clone the project and move into the project folder:
 
 ```bash
+git clone https://github.com/phillipollison/business-analytics-toolkit.git
 cd business-analytics-toolkit
 ```
 
@@ -357,23 +329,7 @@ Each run generates a folder containing:
 
 ## Scheduling the Automation
 
-Clean0ps includes a cron installer script for daily local automation.
-
-```bash
-bash scripts/install_clean0ps_cron.sh
-```
-
-The scheduled workflow can be inspected with:
-
-```bash
-crontab -l
-```
-
-Cron logs are written to:
-
-```text
-logs/automation_cron.log
-```
+The local cron helper contains a machine-specific project path. Review it and adapt it to your environment before installing any job. Start with a manual run and verify output and logs before scheduling recurring work. See [automation setup](docs/production_automation_setup.md) for the operator checklist.
 
 ---
 
@@ -415,14 +371,16 @@ Current production readiness focus:
 | Inventory analysis                  | Ready                               |
 | E-commerce analytics modeling       | Working V1                          |
 | PDF / LLM extraction cleanup        | Working V1                          |
-| API to local CSV / Excel automation | Production-ready V1 after test run  |
-| Scheduled local workflow            | Production-ready V1 after cron test |
+| API to local CSV / Excel automation | Working V1; rerun integration checks  |
+| Scheduled local workflow            | Local manual runner; verify scheduling |
 | Google Sheets automation            | Paused                              |
 | Enterprise SaaS platform            | Future roadmap                      |
 
 ---
 
 ## Testing
+
+Refer to [TESTING.md](docs/TESTING.md) for the dated limited audit (10 direct test functions and eight compile checks) and its scope. The full suite must be rerun to establish current CI status.
 
 Run all tests:
 
@@ -444,9 +402,6 @@ Tests currently cover:
 * Excel export generation
 * ZIP export generation
 * Quality score calculation
-* Automation config validation
-* API response extraction
-* Required field validation
 * Application file compilation
 
 ---
@@ -505,8 +460,7 @@ Planned improvements include:
 * More advanced data profiling
 * Larger-file performance improvements
 * Better table editing
-* More downloadable case studies
-* Screenshot-based portfolio documentation
+* Expanded benchmark and integration evidence
 
 ---
 
